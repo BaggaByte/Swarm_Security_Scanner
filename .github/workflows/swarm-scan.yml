@@ -3,6 +3,15 @@ name: Swarm Security Scan
 on:
   push:
     branches: [ main, master, develop ]
+    # Offline report changes run report.yml and the full CI suite locally in Actions.
+    # Do not send the checkout to the hosted service for these changes alone.
+    paths-ignore:
+      - 'report_counts.py'
+      - 'report_tests/**'
+      - '.github/workflows/report.yml'
+      - '.github/workflows/swarm-scan.yml'
+      - 'README.md'
+      - '.gitignore'
   pull_request:
     branches: [ main, master ]
   schedule:
