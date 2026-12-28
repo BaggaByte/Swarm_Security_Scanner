@@ -12,12 +12,20 @@
 [![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-black?style=flat-square)](https://ollama.com)
-[![Build](https://img.shields.io/badge/build-passing-brightgreen?style=flat-square)](#quick-start)
+[![Report privacy](https://github.com/BaggaByte/Swarm_Security_Scanner/actions/workflows/report.yml/badge.svg)](https://github.com/BaggaByte/Swarm_Security_Scanner/actions/workflows/report.yml)
 [![Cycles](https://img.shields.io/badge/Experiment_Cycles-11--22-8B5CF6?style=flat-square)](#experiment-cycles)
 
 ---
 
 </div>
+
+## Offline report review
+
+The hosted scanner workflow has failed runs. Its results are unverified. The report privacy job covers only local summarization.
+
+Run `python report_counts.py path/to/existing.sarif` with Python 3.11+ to produce aggregate counts from a local SARIF 2.1.0 report. The output excludes filenames, snippets, messages and rule identifiers. Missing results fail instead of reporting zero. Counts do not establish coverage or correctness. Keep the original report private.
+
+Run `python -m unittest discover -s report_tests` without network access or credentials.
 
 ## 📋 Table of Contents
 
