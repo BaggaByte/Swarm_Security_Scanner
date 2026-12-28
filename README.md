@@ -21,7 +21,7 @@
 
 ## Offline report review
 
-The hosted scanner workflow has failed runs. Its results are unverified. The report privacy job covers only local summarization.
+Hosted analysis is unverified. The workflow explicitly skips hosted analysis when its configuration is missing. A skipped job supplies no security verdict. The report privacy job covers only local summarization.
 
 Run `python report_counts.py path/to/existing.sarif` with Python 3.11+ to produce aggregate counts from a local SARIF 2.1.0 report. The output excludes filenames, snippets, messages and rule identifiers. Missing results fail instead of reporting zero. Counts do not establish coverage or correctness. Keep the original report private.
 

@@ -19,8 +19,33 @@ on:
     - cron: '0 2 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  configuration:
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - id: check
+        name: Check hosted service configuration without checking out code
+        env:
+          HAS_ENDPOINT: ${{ secrets.SWARM_API_URL != '' }}
+          HAS_KEY: ${{ secrets.SWARM_API_KEY != '' }}
+        run: |
+          if [ "$HAS_ENDPOINT" = true ] && [ "$HAS_KEY" = true ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Hosted analysis unavailable. No code was transmitted and there is no hosted result."
+            echo "Hosted analysis skipped because configuration is incomplete. This is not a clean scan." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   swarm-security-scan:
+    needs: configuration
+    if: needs.configuration.outputs.available == 'true'
     name: Swarm Multi-Agent Security Scan
     runs-on: ubuntu-latest
     permissions:
@@ -36,7 +61,7 @@ jobs:
         id: swarm_scan
         uses: BaggaByte/Swarm_Security_Scanner@main
         with:
-          api_url: ${{ secrets.SWARM_API_URL || 'https://swarm.yourcompany.internal' }}
+          api_url: ${{ secrets.SWARM_API_URL }}
           api_key: ${{ secrets.SWARM_API_KEY }}
           fail_on_severity: 'CRITICAL'
           sarif_output: 'results/swarm_security.sarif'

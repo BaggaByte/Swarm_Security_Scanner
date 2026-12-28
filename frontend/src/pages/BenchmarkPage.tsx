@@ -422,7 +422,7 @@ export default function BenchmarkPage() {
                   <Radar name="Target" dataKey="target" stroke="#fbbf24" fill="none" strokeDasharray="4 2" strokeWidth={1.5} />
                   <Legend iconType="line" wrapperStyle={{ fontSize: 11 }} />
                   <Tooltip contentStyle={{ background: '#0d1726', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, fontSize: 11 }}
-                    formatter={(v: number) => `${v}%`} />
+                    formatter={(v) => v == null ? "—" : `${v}%`} />
                 </RadarChart>
               </ResponsiveContainer>
             </div>
@@ -442,7 +442,7 @@ export default function BenchmarkPage() {
                     <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} />
                     <Tooltip contentStyle={{ background: '#0d1726', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, fontSize: 11 }}
-                      formatter={(v: number) => `${v}%`} />
+                      formatter={(v) => v == null ? "—" : `${v}%`} />
                     <Bar dataKey="recall" name="Recall %" radius={[4, 4, 0, 0]}>
                       {sevBreakdown.map((entry) => (
                         <Cell key={entry.name} fill={entry.color} />

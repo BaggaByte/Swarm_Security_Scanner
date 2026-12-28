@@ -355,7 +355,7 @@ def _chunk_python(file_entry: FileEntry) -> list[CodeChunk]:
     module_start = 1
 
     def flush_module_segment(end_line: int) -> None:
-        nonlocal module_segment, module_start
+        nonlocal module_segment
         source = "".join(module_segment)
         if source.strip():
             fragment = FileEntry(
