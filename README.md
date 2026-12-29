@@ -748,3 +748,7 @@ python -m uvicorn backend.main:app --reload --port 8001
 Built with ⬡ Antigravity · Powered by Ollama · Runs entirely locally · Zero cloud dependency
 
 </div>
+
+### Offline report completeness
+
+The local report_counts.py command accepts a single self-contained SARIF 2.1.0 file up to 32 MiB. It refuses duplicate fields, external result sets and missing or unsuccessful status in supplied invocation records. No referenced files are opened. A zero count only describes the supplied results. It does not establish that any particular assessment ran or that a release is safe.

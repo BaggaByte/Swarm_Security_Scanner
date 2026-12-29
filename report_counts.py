@@ -4,6 +4,26 @@ import json
 from pathlib import Path
 
 
+def unique_fields(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate field")
+        obj[key] = value
+    return obj
+
+
+def read_report(path):
+    limit = 32 * 1024 * 1024
+    if not path.is_file():
+        raise ValueError("regular file required")
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("report exceeds size limit")
+    return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_fields)
+
+
 def counts(report):
     if not isinstance(report, dict) or report.get("version") != "2.1.0":
         raise ValueError("expected SARIF 2.1.0")
@@ -14,6 +34,16 @@ def counts(report):
     for run in runs:
         if not isinstance(run, dict) or not isinstance(run.get("results"), list):
             raise ValueError("missing results")
+        external = run.get("externalPropertyFileReferences", {})
+        if not isinstance(external, dict) or "results" in external:
+            raise ValueError("external result sets cannot be counted offline")
+        if "invocations" in run:
+            invocations = run["invocations"]
+            if not isinstance(invocations, list) or not invocations:
+                raise ValueError("invalid execution metadata")
+            for invocation in invocations:
+                if not isinstance(invocation, dict) or invocation.get("executionSuccessful") is not True:
+                    raise ValueError("incomplete execution")
         for item in run["results"]:
             if not isinstance(item, dict):
                 raise ValueError("invalid result")
@@ -29,7 +59,7 @@ if __name__ == "__main__":
     parser.add_argument("report", type=Path)
     args = parser.parse_args()
     try:
-        result = counts(json.loads(args.report.read_text(encoding="utf-8-sig")))
-    except (ValueError, OSError):
+        result = counts(read_report(args.report))
+    except (ValueError, OSError, RecursionError):
         parser.error("cannot read a complete SARIF 2.1.0 report with results")
     print(json.dumps(result, sort_keys=True))
